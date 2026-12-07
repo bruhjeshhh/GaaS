@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,12 +26,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.brajesh.gaas.ui.theme.macroColors
 import kotlin.math.roundToInt
 
 /**
  * A small progress ring for one macro: consumed vs goal, with distinct visuals
- * for an over-goal day (error color + "+N" center) and an unset goal ("–").
- * The consumed side labels the ring, the subtitle shows what's left.
+ * for an over-goal day (over-goal color + "+N" center + icon/label) and an
+ * unset goal ("–"). The consumed side labels the ring, the subtitle shows
+ * what's left. Color alone is not used to convey "over goal".
  */
 @Composable
 fun MacroRing(
@@ -42,9 +46,10 @@ fun MacroRing(
     val hasGoal = goal > 0
     val over = hasGoal && consumed > goal
     val targetFraction = if (hasGoal) (consumed / goal).coerceIn(0.0, 1.0) else 0.0
+    val macroColors = MaterialTheme.macroColors
     val accent = when {
-        over -> MaterialTheme.colorScheme.error
-        hasGoal -> MaterialTheme.colorScheme.primary
+        over -> macroColors.overGoal
+        hasGoal -> macroColors.withinGoal
         else -> MaterialTheme.colorScheme.outlineVariant
     }
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
@@ -90,15 +95,20 @@ fun MacroRing(
                     )
                 }
             }
-            Text(
-                text = when {
-                    !hasGoal -> "–"
-                    over -> "+${(consumed - goal).roundToInt()}"
-                    else -> consumed.roundToInt().toString()
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-            )
+            if (over) {
+                Icon(
+                    imageVector = Icons.Outlined.Warning,
+                    contentDescription = "Over goal",
+                    tint = macroColors.overGoal,
+                    modifier = Modifier.size(18.dp)
+                )
+            } else {
+                Text(
+                    text = if (!hasGoal) "–" else consumed.roundToInt().toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
         Spacer(Modifier.height(4.dp))
         Text(
@@ -109,11 +119,11 @@ fun MacroRing(
         Text(
             text = when {
                 !hasGoal -> "no goal"
-                over -> "over by ${(consumed - goal).roundToInt()} $unit"
+                over -> "Over by ${(consumed - goal).roundToInt()} $unit"
                 else -> "${(goal - consumed).roundToInt()} $unit left"
             },
             style = MaterialTheme.typography.labelSmall,
-            color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
+            color = if (over) macroColors.overGoal else MaterialTheme.colorScheme.outline,
             textAlign = TextAlign.Center
         )
     }

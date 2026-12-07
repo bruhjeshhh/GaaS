@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.brajesh.gaas.data.MacroGoal
 import com.brajesh.gaas.repository.DaySlice
+import com.brajesh.gaas.ui.theme.macroColors
 import kotlin.math.roundToInt
 
 enum class MacroFilter(val label: String) {
@@ -41,9 +40,6 @@ enum class MacroFilter(val label: String) {
     CARBS("Carbs"),
     FAT("Fat")
 }
-
-/** Distinct color per macro so the selector chips read off the bars. */
-private val FatOrange = Color(0xFFF57C00)
 
 private fun DaySlice.valueFor(filter: MacroFilter): Double = when (filter) {
     MacroFilter.CALORIES -> calories
@@ -75,16 +71,17 @@ fun WeeklyChart(
     var selected by remember { mutableStateOf(MacroFilter.CALORIES) }
     val hasAnyData = slices.any { it.hasData }
     val hasGaps = slices.any { !it.hasData }
+    val macroColors = MaterialTheme.macroColors
     val barColor = when (selected) {
-        MacroFilter.CALORIES -> MaterialTheme.colorScheme.primary
-        MacroFilter.PROTEIN -> MaterialTheme.colorScheme.secondary
-        MacroFilter.CARBS -> MaterialTheme.colorScheme.tertiary
-        MacroFilter.FAT -> FatOrange
+        MacroFilter.CALORIES -> macroColors.calories
+        MacroFilter.PROTEIN -> macroColors.protein
+        MacroFilter.CARBS -> macroColors.carbs
+        MacroFilter.FAT -> macroColors.fat
     }
+    val overGoalColor = macroColors.overGoal
 
-    ElevatedCard(modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Last 7 days", style = MaterialTheme.typography.titleMedium)
+    GaaSCard(modifier = modifier) {
+            Text("Last 7 days", style = MaterialTheme.typography.titleLarge)
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -102,6 +99,7 @@ fun WeeklyChart(
                 filter = selected,
                 goalValue = goal.goalValue(selected),
                 barColor = barColor,
+                overGoalColor = overGoalColor,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(180.dp)
@@ -118,7 +116,6 @@ fun WeeklyChart(
                     color = MaterialTheme.colorScheme.outline
                 )
             }
-        }
     }
 }
 
@@ -128,6 +125,7 @@ private fun WeeklyBarChart(
     filter: MacroFilter,
     goalValue: Double?,
     barColor: Color,
+    overGoalColor: Color,
     modifier: Modifier = Modifier
 ) {
     val textMeasurer = rememberTextMeasurer()
@@ -141,7 +139,6 @@ private fun WeeklyBarChart(
     val mutedLabelStyle = TextStyle(fontSize = labelFontSize, color = MaterialTheme.colorScheme.outline)
     val outlineColor = MaterialTheme.colorScheme.outline
     val outlineVariantColor = MaterialTheme.colorScheme.outlineVariant
-    val errorColor = MaterialTheme.colorScheme.error
 
     Column(modifier = modifier) {
         Canvas(Modifier.fillMaxWidth().weight(1f)) {
@@ -157,7 +154,7 @@ private fun WeeklyBarChart(
                     val barHeight = ((v / scaleTop) * plotBottom).toFloat()
                     val top = plotBottom - barHeight
                     val over = goalValue != null && goalValue > 0 && v > goalValue
-                    val fill = if (over) errorColor else barColor
+                    val fill = if (over) overGoalColor else barColor
                     drawRoundRect(
                         brush = Brush.verticalGradient(listOf(fill, fill.copy(alpha = 0.55f))),
                         topLeft = Offset(cx - barWidth / 2, top),

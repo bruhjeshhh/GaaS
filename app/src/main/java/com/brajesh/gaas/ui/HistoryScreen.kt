@@ -13,10 +13,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,6 +32,7 @@ import com.brajesh.gaas.data.DaySummary
 import com.brajesh.gaas.data.MacroGoal
 import com.brajesh.gaas.data.MealEntry
 import com.brajesh.gaas.repository.DaySlice
+import com.brajesh.gaas.ui.theme.macroColors
 import kotlin.math.roundToInt
 
 /**
@@ -70,7 +72,7 @@ fun HistoryScreen(
                 item {
                     EmptyState(
                         text = "Nothing logged yet — days will show up here as you track meals.",
-                        icon = Icons.Default.DateRange
+                        icon = Icons.Outlined.DateRange
                     )
                 }
             }
@@ -98,9 +100,9 @@ private fun DayRow(
     val goalCal = goal?.calories ?: 0.0
     val over = hasGoal && summary.calories > goalCal
     val fraction = if (hasGoal) (summary.calories / goalCal).coerceIn(0.0, 1.0).toFloat() else 0f
+    val macroColors = MaterialTheme.macroColors
 
-    ElevatedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    GaaSCard(onClick = onClick, modifier = modifier) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -123,30 +125,41 @@ private fun DayRow(
                     contentColor = if (over) MaterialTheme.colorScheme.onErrorContainer
                     else MaterialTheme.colorScheme.onPrimaryContainer
                 ) {
-                    Text(
-                        text = if (hasGoal) {
-                            "${summary.calories.roundToInt()} / ${goalCal.roundToInt()} kcal"
-                        } else {
-                            "${summary.calories.roundToInt()} kcal"
-                        },
-                        style = MaterialTheme.typography.labelLarge,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
+                    ) {
+                        if (over) {
+                            Icon(
+                                imageVector = Icons.Outlined.Warning,
+                                contentDescription = null,
+                                modifier = Modifier.padding(end = 4.dp).height(14.dp)
+                            )
+                        }
+                        Text(
+                            text = if (hasGoal) {
+                                "${summary.calories.roundToInt()} / ${goalCal.roundToInt()} kcal"
+                            } else {
+                                "${summary.calories.roundToInt()} kcal"
+                            },
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 }
             }
             Text(
                 text = when {
-                    over -> "Over by ${(summary.calories - goalCal).roundToInt()} kcal"
+                    over -> "Over goal by ${(summary.calories - goalCal).roundToInt()} kcal"
                     hasGoal -> "${(goalCal - summary.calories).roundToInt()} kcal left"
                     else -> "No goal set"
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline
+                color = if (over) macroColors.overGoal else MaterialTheme.colorScheme.outline
             )
             if (hasGoal) {
                 LinearProgressIndicator(
                     progress = { fraction },
-                    color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    color = if (over) macroColors.overGoal else macroColors.calories,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -156,7 +169,6 @@ private fun DayRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline
             )
-        }
     }
 }
 
@@ -189,7 +201,7 @@ fun DayDetailScreen(
             item { SectionHeader("Meals") }
             if (meals.isEmpty()) {
                 item {
-                    EmptyState("No meals logged this day.", icon = Icons.AutoMirrored.Filled.List)
+                    EmptyState("No meals logged this day.", icon = Icons.AutoMirrored.Outlined.List)
                 }
             }
             items(meals, key = { it.id }) { meal ->
@@ -207,8 +219,7 @@ private fun DayTotalsCard(goal: MacroGoal?, meals: List<MealEntry>) {
     val consumedCarbsG = meals.sumOf { it.carbsG }
     val consumedFatG = meals.sumOf { it.fatG }
 
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+    GaaSCard {
             if (goal == null) {
                 Text(
                     "No goal set for this day.",
@@ -223,6 +234,5 @@ private fun DayTotalsCard(goal: MacroGoal?, meals: List<MealEntry>) {
                     MacroRing("Fat", consumedFatG, goal.fatG, "g", Modifier.weight(1f))
                 }
             }
-        }
     }
 }
