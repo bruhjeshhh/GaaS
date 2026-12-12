@@ -5,32 +5,29 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- steam -->
     <path
         android:pathData="M42,26 Q40,32 42,38"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#FFF8F3"
         android:strokeWidth="4"
         android:strokeLineCap="round" />
     <path
         android:pathData="M60,24 Q63,31 59,38"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#FFF8F3"
         android:strokeWidth="4"
         android:strokeLineCap="round" />
     <path
         android:pathData="M51,20 Q48,26 51,32"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#FFF8F3"
         android:strokeWidth="4"
         android:strokeLineCap="round" />
 
-    <!-- bowl -->
     <path
         android:pathData="M28,50 H80 A26,20 0 0 1 28,50 Z"
-        android:fillColor="#FFFFFF" />
+        android:fillColor="#FFF8F3" />
 
-    <!-- bowl rim -->
     <path
         android:pathData="M28,52 H80"
-        android:strokeColor="#B2F2E4"
+        android:strokeColor="#F3D5C4"
         android:strokeWidth="3"
         android:strokeLineCap="round" />
 </vector>

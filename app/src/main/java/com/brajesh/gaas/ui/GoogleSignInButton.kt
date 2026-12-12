@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -81,12 +81,12 @@ fun GoogleSignInButton(
                 }
             }
         } else {
-            Button(
+            OutlinedButton(
                 onClick = {
                     val activity = context as? ComponentActivity
                     if (activity == null) {
                         error = "Google sign-in needs an Activity context."
-                        return@Button
+                        return@OutlinedButton
                     }
                     error = null
                     busy = true
